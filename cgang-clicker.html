@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="C Gang Clicker"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="theme-color" content="#ff003c"/>
+  <title>C Gang Clicker</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="data:application/json,{
+    &quot;name&quot;: &quot;C Gang Clicker&quot;,
+    &quot;short_name&quot;: &quot;C Gang&quot;,
+    &quot;description&quot;: &quot;C Gang gaming clicker game&quot;,
+    &quot;start_url&quot;: &quot;.&quot;,
+    &quot;display&quot;: &quot;standalone&quot;,
+    &quot;background_color&quot;: &quot;%230a0a0f&quot;,
+    &quot;theme_color&quot;: &quot;%23ff003c&quot;,
+    &quot;orientation&quot;: &quot;portrait&quot;,
+    &quot;icons&quot;: [{
+      &quot;src&quot;: &quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230a0a0f'/%3E%3Ctext x='256' y='340' font-size='300' text-anchor='middle'%3E🎮%3C/text%3E%3C/svg%3E&quot;,
+      &quot;sizes&quot;: &quot;512x512&quot;,
+      &quot;type&quot;: &quot;image/svg+xml&quot;,
+      &quot;purpose&quot;: &quot;any maskable&quot;
+    }]
+  }"/>
+
+  <!-- Apple touch icon (emoji based) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0f'/><text x='50' y='72' font-size='60' text-anchor='middle'>🎮</text></svg>"/>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background: #0a0a0f; overscroll-behavior: none; }
+    /* iOS safe area support */
+    #root { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+
+    /* Install banner */
+    #install-banner {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999;
+      background: linear-gradient(135deg, #1a0030, #0d001a);
+      border-top: 2px solid #ff003c;
+      padding: 14px 20px;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 20px rgba(255,0,60,0.3);
+    }
+    #install-banner.show { display: flex; }
+    #install-banner .text { font-size: 13px; }
+    #install-banner .text b { color: #ff003c; }
+    #install-banner .btns { display: flex; gap: 8px; flex-shrink: 0; }
+    #install-btn {
+      background: linear-gradient(135deg, #ff003c, #cc0030);
+      border: none; border-radius: 8px; padding: 8px 16px;
+      color: #fff; font-weight: 900; font-size: 12px;
+      cursor: pointer; font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+    }
+    #dismiss-btn {
+      background: #333; border: none; border-radius: 8px;
+      padding: 8px 12px; color: #888; font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* iOS install instructions */
+    #ios-banner {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999;
+      background: linear-gradient(135deg, #1a0030, #0d001a);
+      border-top: 2px solid #ff003c;
+      padding: 16px 20px;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      text-align: center;
+      box-shadow: 0 -4px 20px rgba(255,0,60,0.3);
+    }
+    #ios-banner.show { display: block; }
+    #ios-banner p { font-size: 13px; margin-bottom: 6px; }
+    #ios-banner .steps { font-size: 12px; color: #aaa; line-height: 1.8; }
+    #ios-banner .steps b { color: #ff003c; }
+    #ios-close {
+      margin-top: 12px; background: #333; border: none; border-radius: 8px;
+      padding: 8px 20px; color: #aaa; font-size: 12px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Install banners -->
+  <div id="install-banner">
+    <div class="text">🎮 <b>Add C Gang Clicker</b> to your home screen!</div>
+    <div class="btns">
+      <button id="install-btn">INSTALL</button>
+      <button id="dismiss-btn">✕</button>
+    </div>
+  </div>
+
+  <div id="ios-banner">
+    <p>🎮 <b style="color:#ff003c">Install C Gang Clicker</b> as an app!</p>
+    <div class="steps">
+      1. Tap the <b>Share</b> button (box with arrow) at the bottom<br/>
+      2. Scroll down and tap <b>"Add to Home Screen"</b><br/>
+      3. Tap <b>"Add"</b> — done! 🎉
+    </div>
+    <button id="ios-close">Got it</button>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+const UPGRADES = [
+  { id: 1,  name: "Gaming Mouse",        emoji: "🖱️", baseCost: 5,             baseCps: 0.1,          description: "Auto-clicks for you" },
+  { id: 2,  name: "Mechanical Keyboard", emoji: "⌨️", baseCost: 20,            baseCps: 0.5,          description: "Rapid fire clicks" },
+  { id: 3,  name: "RGB Setup",           emoji: "💡", baseCost: 75,            baseCps: 2,            description: "More RGB = more clicks" },
+  { id: 4,  name: "Gaming Chair",        emoji: "🪑", baseCost: 200,           baseCps: 5,            description: "Sit comfy, click hard" },
+  { id: 5,  name: "Dual Monitors",       emoji: "🖥️", baseCost: 500,           baseCps: 15,           description: "Double the screens" },
+  { id: 6,  name: "Streaming PC",        emoji: "💻", baseCost: 1500,          baseCps: 50,           description: "Beast machine" },
+  { id: 7,  name: "Subscriber Army",     emoji: "👥", baseCost: 5000,          baseCps: 200,          description: "The C Gang clicks for you" },
+  { id: 8,  name: "Viral Video",         emoji: "🔥", baseCost: 15000,         baseCps: 1000,         description: "Internet fame = infinite clicks" },
+  { id: 9,  name: "Gaming Headset",      emoji: "🎧", baseCost: 16667,         baseCps: 4000,         description: "Hear every click in surround sound" },
+  { id: 10, name: "YouTube Studio",      emoji: "🎬", baseCost: 50000,         baseCps: 12000,        description: "Full pro setup for max content" },
+  { id: 11, name: "Sponsorship Deal",    emoji: "💰", baseCost: 133333,        baseCps: 40000,        description: "Brand money rolls in" },
+  { id: 12, name: "Gaming Tournament",   emoji: "🏆", baseCost: 333333,        baseCps: 120000,       description: "Win big, click bigger" },
+  { id: 13, name: "C Gang Merch",        emoji: "👕", baseCost: 1000000,       baseCps: 350000,       description: "Fans wear your brand" },
+  { id: 14, name: "Esports Team",        emoji: "🕹️", baseCost: 2666667,       baseCps: 1000000,      description: "The whole squad clicking" },
+  { id: 15, name: "Game Dev Studio",     emoji: "🎮", baseCost: 8333333,       baseCps: 4000000,      description: "Build your own game empire" },
+  { id: 16, name: "C Gang HQ",           emoji: "🏢", baseCost: 33333333,      baseCps: 20000000,     description: "A whole building of clickers" },
+  { id: 17, name: "Pro Gamer Contract",  emoji: "📝", baseCost: 43478261,     baseCps: 80000000,     description: "Get paid to click" },
+  { id: 18, name: "Click Farm",          emoji: "🤖", baseCost: 173913044,    baseCps: 350000000,    description: "Bots click 24/7" },
+  { id: 19, name: "C Gang Army",         emoji: "⚔️", baseCost: 652173913,    baseCps: 1500000000,   description: "Millions clicking in your name" },
+  { id: 20, name: "Alien Technology",    emoji: "👽", baseCost: 2608695652,   baseCps: 7000000000,   description: "Not from this world" },
+  { id: 21, name: "Time Machine",        emoji: "⏰", baseCost: 10869565217,  baseCps: 30000000000,  description: "Click from the future too" },
+  { id: 22, name: "Parallel Universe",   emoji: "🌀", baseCost: 43478260870,  baseCps: 150000000000, description: "Every version of you clicking" },
+  { id: 23, name: "God Mode",            emoji: "✨", baseCost: 217391304348, baseCps: 800000000000, description: "Infinite clicking power" },
+  { id: 24, name: "Big Bang Click",      emoji: "💥", baseCost: 869565217391, baseCps: 4000000000000,description: "You created the universe with a click" },
+];
+
+const MILESTONES = [
+  { clicks: 100, label: "Baby Gamer" },
+  { clicks: 1000, label: "Casual Player" },
+  { clicks: 10000, label: "Hardcore Gamer" },
+  { clicks: 100000, label: "C Gang Member" },
+  { clicks: 1000000, label: "C Gang Legend" },
+];
+
+const CHARS = {
+  chickey: { label: "CHICKEY", emoji: "🐥", multiplier: 1,  accent: "#ff003c", unlockAt: 0 },
+  lucky:   { label: "LUCKY",   emoji: "🐾", multiplier: 2,  accent: "#00c853", unlockAt: 100 },
+  drago:   { label: "DRAGO",   emoji: "🐉", multiplier: 4,  accent: "#1e90ff", unlockAt: 1000 },
+  caggy:   { label: "CAGGY",   emoji: "⚡", multiplier: 8,  accent: "#ff6600", unlockAt: 5000 },
+  froggy:  { label: "FROGGY",  emoji: "🐸", multiplier: 16, accent: "#76c442", unlockAt: 10000 },
+  ducky:   { label: "DUCKY",   emoji: "🦆", multiplier: 32, accent: "#ffd700", unlockAt: 20000 },
+  rodlica: { label: "RODLICA", emoji: "🐔", multiplier: 64,  accent: "#cc88ff", unlockAt: 50000 },
+  glitch:  { label: "GLITCH",  emoji: "👾", multiplier: 128, accent: "#ff00ff", unlockAt: 100000 },
+  ender:   { label: "ENDER",   emoji: "🌑", multiplier: 256, accent: "#9b30ff", unlockAt: 500000 },
+  hacker:  { label: "HACKER",  emoji: "💻", multiplier: 502,  accent: "#00ff41", unlockAt: 750000 },
+  darken:      { label: "DARKEN",       emoji: "😈", multiplier: 1004, accent: "#cc0000", unlockAt: 1000000 },
+  shadowdrago: { label: "SHADOW DRAGO", emoji: "🐲", multiplier: 2008, accent: "#00cfff", unlockAt: 3000000 },
+  swagcaggy:   { label: "SWAG CAGGY",   emoji: "😎", multiplier: 4016, accent: "#cc44ff", unlockAt: 7500000 },
+  swagchickey: { label: "SWAG CHICKEY", emoji: "🐥", multiplier: 8032,  accent: "#ffaa00", unlockAt: 15000000 },
+  swagdrago:   { label: "SWAG DRAGO",   emoji: "🐉", multiplier: 16032, accent: "#00eeff",  unlockAt: 50000000 },
+  ironcaggy:    { label: "IRON CAGGY",    emoji: "🦾", multiplier: 32064, accent: "#d4af37",  unlockAt: 500000000 },
+  spiderchickey:{ label: "SPIDER CHICKEY", emoji: "🕷️",  multiplier: 64128,  accent: "#cc0000",   unlockAt: 1500000000 },
+  monkeyddrago: { label: "MONKEY D DRAGO", emoji: "🐒",  multiplier: 128256, accent: "#c0c0c0",   unlockAt: 500000000000 },
+};
+
+function formatNumber(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+  return Math.floor(n).toString();
+}
+
+function getUpgradeCost(upgrade, owned) {
+  return Math.floor(upgrade.baseCost * Math.pow(1.15, owned));
+}
+
+function ChickeySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="0" width="8" height="8" fill="#f0f0f0"/>
+      <rect x="5" y="2" width="2" height="2" fill="#1a1a2e"/>
+      <rect x="9" y="2" width="2" height="2" fill="#1a1a2e"/>
+      <rect x="6" y="5" width="4" height="2" fill="#f5a623"/>
+      <rect x="7" y="6" width="2" height="1" fill="#e8932b"/>
+      <rect x="7" y="7" width="2" height="1" fill="#cc0022"/>
+      <rect x="3" y="8" width="10" height="7" fill="#4a7ab5"/>
+      <rect x="3" y="9" width="10" height="1" fill="#3a6aa5"/>
+      <rect x="3" y="11" width="10" height="1" fill="#3a6aa5"/>
+      <rect x="3" y="13" width="10" height="1" fill="#3a6aa5"/>
+      <rect x="5" y="8" width="1" height="7" fill="#3a6aa5"/>
+      <rect x="8" y="8" width="1" height="7" fill="#3a6aa5"/>
+      <rect x="11" y="8" width="1" height="7" fill="#3a6aa5"/>
+      <rect x="6" y="9" width="4" height="2" fill="#f5a623"/>
+      <rect x="7" y="9" width="2" height="2" fill="#e8932b"/>
+      <rect x="0" y="8" width="3" height="6" fill="#4a7ab5"/>
+      <rect x="13" y="8" width="3" height="6" fill="#4a7ab5"/>
+      <rect x="0" y="14" width="3" height="1" fill="#f0f0f0"/>
+      <rect x="13" y="14" width="3" height="1" fill="#f0f0f0"/>
+      <rect x="3" y="15" width="10" height="5" fill="#8B6914"/>
+      <rect x="3" y="16" width="10" height="1" fill="#7a5c10"/>
+      <rect x="3" y="18" width="10" height="1" fill="#7a5c10"/>
+      <rect x="6" y="15" width="1" height="5" fill="#7a5c10"/>
+      <rect x="9" y="15" width="1" height="5" fill="#7a5c10"/>
+      <rect x="3" y="20" width="4" height="1" fill="#f5a623"/>
+      <rect x="9" y="20" width="4" height="1" fill="#f5a623"/>
+    </svg>
+  );
+}
+
+function LuckySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="0" width="2" height="2" fill="#f5e6d8"/>
+      <rect x="11" y="0" width="2" height="2" fill="#f5e6d8"/>
+      <rect x="4" y="0" width="8" height="7" fill="#c0603a"/>
+      <rect x="4" y="2" width="2" height="3" fill="#f5e6d8"/>
+      <rect x="10" y="2" width="2" height="3" fill="#f5e6d8"/>
+      <rect x="6" y="0" width="4" height="2" fill="#a04a28"/>
+      <rect x="5" y="3" width="2" height="2" fill="#1a0a00"/>
+      <rect x="9" y="3" width="2" height="2" fill="#1a0a00"/>
+      <rect x="5" y="3" width="1" height="1" fill="#ffffff"/>
+      <rect x="9" y="3" width="1" height="1" fill="#ffffff"/>
+      <rect x="6" y="5" width="4" height="2" fill="#f5e6d8"/>
+      <rect x="7" y="5" width="2" height="1" fill="#3a1a0a"/>
+      <rect x="7" y="6" width="1" height="1" fill="#8a4a2a"/>
+      <rect x="8" y="6" width="1" height="1" fill="#8a4a2a"/>
+      <rect x="5" y="7" width="6" height="1" fill="#c0603a"/>
+      <rect x="3" y="8" width="10" height="7" fill="#3a3545"/>
+      <rect x="3" y="8" width="10" height="1" fill="#2e2838"/>
+      <rect x="3" y="12" width="10" height="1" fill="#2e2838"/>
+      <rect x="3" y="14" width="10" height="1" fill="#2e2838"/>
+      <rect x="5" y="11" width="6" height="3" fill="#2e2838"/>
+      <rect x="6" y="11" width="4" height="3" fill="#332e40"/>
+      <rect x="7" y="8" width="2" height="3" fill="#2e2838"/>
+      <rect x="0" y="8" width="3" height="7" fill="#3a3545"/>
+      <rect x="0" y="8" width="1" height="7" fill="#2e2838"/>
+      <rect x="13" y="8" width="3" height="7" fill="#3a3545"/>
+      <rect x="15" y="8" width="1" height="7" fill="#2e2838"/>
+      <rect x="0" y="14" width="3" height="1" fill="#1a0a00"/>
+      <rect x="13" y="14" width="3" height="1" fill="#1a0a00"/>
+      <rect x="3" y="15" width="10" height="5" fill="#2a2535"/>
+      <rect x="7" y="15" width="2" height="5" fill="#1e1a28"/>
+      <rect x="3" y="17" width="4" height="1" fill="#221e30"/>
+      <rect x="9" y="17" width="4" height="1" fill="#221e30"/>
+      <rect x="3" y="20" width="4" height="1" fill="#1a1520"/>
+      <rect x="9" y="20" width="4" height="1" fill="#1a1520"/>
+    </svg>
+  );
+}
+
+function DragoSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="0" width="2" height="2" fill="#0060cc"/>
+      <rect x="10" y="0" width="2" height="2" fill="#0060cc"/>
+      <rect x="5" y="1" width="1" height="2" fill="#0080ff"/>
+      <rect x="10" y="1" width="1" height="2" fill="#0080ff"/>
+      <rect x="3" y="2" width="10" height="6" fill="#1565c0"/>
+      <rect x="3" y="2" width="10" height="1" fill="#1976d2"/>
+      <rect x="4" y="4" width="8" height="1" fill="#1976d2"/>
+      <rect x="5" y="3" width="2" height="2" fill="#00e5ff"/>
+      <rect x="9" y="3" width="2" height="2" fill="#00e5ff"/>
+      <rect x="5" y="3" width="1" height="1" fill="#ffffff"/>
+      <rect x="9" y="3" width="1" height="1" fill="#ffffff"/>
+      <rect x="6" y="5" width="4" height="2" fill="#1976d2"/>
+      <rect x="7" y="6" width="2" height="1" fill="#0d47a1"/>
+      <rect x="6" y="7" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="9" y="7" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="5" y="7" width="6" height="1" fill="#0d47a1"/>
+      <rect x="3" y="8" width="10" height="7" fill="#1565c0"/>
+      <rect x="3" y="8" width="2" height="2" fill="#1976d2"/>
+      <rect x="7" y="8" width="2" height="2" fill="#1976d2"/>
+      <rect x="11" y="8" width="2" height="2" fill="#1976d2"/>
+      <rect x="5" y="10" width="2" height="2" fill="#1976d2"/>
+      <rect x="9" y="10" width="2" height="2" fill="#1976d2"/>
+      <rect x="3" y="12" width="2" height="2" fill="#1976d2"/>
+      <rect x="7" y="12" width="2" height="2" fill="#1976d2"/>
+      <rect x="11" y="12" width="2" height="2" fill="#1976d2"/>
+      <rect x="3" y="10" width="10" height="1" fill="#0d47a1"/>
+      <rect x="3" y="12" width="10" height="1" fill="#0d47a1"/>
+      <rect x="3" y="14" width="10" height="1" fill="#0d47a1"/>
+      <rect x="0" y="8" width="3" height="7" fill="#1565c0"/>
+      <rect x="0" y="8" width="3" height="2" fill="#1976d2"/>
+      <rect x="0" y="12" width="3" height="2" fill="#1976d2"/>
+      <rect x="13" y="8" width="3" height="7" fill="#1565c0"/>
+      <rect x="13" y="8" width="3" height="2" fill="#1976d2"/>
+      <rect x="13" y="12" width="3" height="2" fill="#1976d2"/>
+      <rect x="0" y="14" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="2" y="14" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="13" y="14" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="15" y="14" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="3" y="15" width="10" height="5" fill="#0d47a1"/>
+      <rect x="3" y="15" width="4" height="2" fill="#1565c0"/>
+      <rect x="9" y="15" width="4" height="2" fill="#1565c0"/>
+      <rect x="3" y="17" width="4" height="2" fill="#0a3880"/>
+      <rect x="9" y="17" width="4" height="2" fill="#0a3880"/>
+      <rect x="7" y="15" width="2" height="5" fill="#0a3880"/>
+      <rect x="3" y="20" width="4" height="1" fill="#1976d2"/>
+      <rect x="9" y="20" width="4" height="1" fill="#1976d2"/>
+      <rect x="3" y="20" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="6" y="20" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="9" y="20" width="1" height="1" fill="#e3f2fd"/>
+      <rect x="12" y="20" width="1" height="1" fill="#e3f2fd"/>
+    </svg>
+  );
+}
+
+function CaggySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="0" width="8" height="2" fill="#5c3317"/>
+      <rect x="3" y="1" width="10" height="2" fill="#6b3d1e"/>
+      <rect x="3" y="2" width="10" height="6" fill="#2a1506"/>
+      <rect x="4" y="3" width="8" height="4" fill="#3a1e08"/>
+      <rect x="3" y="3" width="10" height="2" fill="#111111"/>
+      <rect x="5" y="3" width="2" height="2" fill="#ffffff"/>
+      <rect x="9" y="3" width="2" height="2" fill="#ffffff"/>
+      <rect x="5" y="3" width="1" height="1" fill="#ffccaa"/>
+      <rect x="9" y="3" width="1" height="1" fill="#ffccaa"/>
+      <rect x="6" y="5" width="4" height="2" fill="#2a1506"/>
+      <rect x="7" y="6" width="2" height="1" fill="#1a0d03"/>
+      <rect x="6" y="7" width="4" height="1" fill="#2a1506"/>
+      <rect x="3" y="8" width="10" height="7" fill="#cc1111"/>
+      <rect x="3" y="8" width="2" height="7" fill="#1a1a2e"/>
+      <rect x="11" y="8" width="2" height="7" fill="#1a1a2e"/>
+      <rect x="5" y="8" width="6" height="7" fill="#e8e8f0"/>
+      <rect x="7" y="8" width="2" height="7" fill="#b0a8cc"/>
+      <rect x="6" y="10" width="1" height="2" fill="#cc1111"/>
+      <rect x="9" y="10" width="1" height="2" fill="#cc1111"/>
+      <rect x="5" y="8" width="6" height="1" fill="#cc1111"/>
+      <rect x="7" y="8" width="2" height="2" fill="#cc1111"/>
+      <rect x="0" y="8" width="3" height="7" fill="#cc1111"/>
+      <rect x="0" y="8" width="1" height="7" fill="#1a1a2e"/>
+      <rect x="13" y="8" width="3" height="7" fill="#cc1111"/>
+      <rect x="15" y="8" width="1" height="7" fill="#1a1a2e"/>
+      <rect x="0" y="13" width="3" height="2" fill="#00bcd4"/>
+      <rect x="13" y="13" width="3" height="2" fill="#00bcd4"/>
+      <rect x="0" y="14" width="3" height="1" fill="#2a1506"/>
+      <rect x="13" y="14" width="3" height="1" fill="#2a1506"/>
+      <rect x="3" y="15" width="10" height="5" fill="#b0a8cc"/>
+      <rect x="3" y="15" width="1" height="5" fill="#cc1111"/>
+      <rect x="12" y="15" width="1" height="5" fill="#cc1111"/>
+      <rect x="7" y="15" width="2" height="5" fill="#9890b8"/>
+      <rect x="3" y="20" width="4" height="1" fill="#cc1111"/>
+      <rect x="9" y="20" width="4" height="1" fill="#cc1111"/>
+      <rect x="4" y="20" width="2" height="1" fill="#e8e8f0"/>
+      <rect x="10" y="20" width="2" height="1" fill="#e8e8f0"/>
+    </svg>
+  );
+}
+
+function FroggySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Frog head - green */}
+      <rect x="3" y="0" width="10" height="8" fill="#5a9e3a"/>
+      {/* Lighter green forehead */}
+      <rect x="4" y="0" width="8" height="3" fill="#6ab548"/>
+      {/* Big cute eyes - white with black pupils */}
+      <rect x="4" y="1" width="3" height="3" fill="#ffffff"/>
+      <rect x="9" y="1" width="3" height="3" fill="#ffffff"/>
+      <rect x="5" y="2" width="2" height="2" fill="#1a1a1a"/>
+      <rect x="10" y="2" width="2" height="2" fill="#1a1a1a"/>
+      <rect x="5" y="2" width="1" height="1" fill="#ffffff"/>
+      <rect x="10" y="2" width="1" height="1" fill="#ffffff"/>
+      {/* Mouth area - lighter */}
+      <rect x="5" y="5" width="6" height="3" fill="#c8e89a"/>
+      {/* Smile */}
+      <rect x="5" y="6" width="2" height="1" fill="#3a7a22"/>
+      <rect x="9" y="6" width="2" height="1" fill="#3a7a22"/>
+      <rect x="7" y="7" width="2" height="1" fill="#3a7a22"/>
+      {/* Neck */}
+      <rect x="5" y="7" width="6" height="1" fill="#5a9e3a"/>
+      {/* White/cream shirt body */}
+      <rect x="3" y="8" width="10" height="7" fill="#e8dfc8"/>
+      {/* Red raglan sleeves on shirt */}
+      <rect x="3" y="8" width="2" height="7" fill="#cc2222"/>
+      <rect x="11" y="8" width="2" height="7" fill="#cc2222"/>
+      {/* Mushroom on chest */}
+      {/* Mushroom cap - red with white spots */}
+      <rect x="5" y="9" width="6" height="3" fill="#cc2222"/>
+      <rect x="4" y="10" width="8" height="2" fill="#cc2222"/>
+      <rect x="5" y="9" width="1" height="1" fill="#dd3333"/>
+      {/* White spots on mushroom */}
+      <rect x="5" y="10" width="1" height="1" fill="#ffffff"/>
+      <rect x="8" y="9" width="1" height="1" fill="#ffffff"/>
+      <rect x="10" y="10" width="1" height="1" fill="#ffffff"/>
+      {/* Mushroom stem */}
+      <rect x="7" y="12" width="2" height="3" fill="#d4c49a"/>
+      <rect x="6" y="13" width="4" height="1" fill="#d4c49a"/>
+      {/* Green arms */}
+      <rect x="0" y="8" width="3" height="7" fill="#5a9e3a"/>
+      <rect x="13" y="8" width="3" height="7" fill="#5a9e3a"/>
+      {/* Arm shading */}
+      <rect x="0" y="8" width="1" height="7" fill="#4a8a2a"/>
+      <rect x="15" y="8" width="1" height="7" fill="#4a8a2a"/>
+      {/* Green hands */}
+      <rect x="0" y="14" width="3" height="1" fill="#6ab548"/>
+      <rect x="13" y="14" width="3" height="1" fill="#6ab548"/>
+      {/* Dark pants */}
+      <rect x="3" y="15" width="10" height="5" fill="#1e1e2e"/>
+      <rect x="7" y="15" width="2" height="5" fill="#16161e"/>
+      <rect x="3" y="17" width="4" height="1" fill="#16161e"/>
+      <rect x="9" y="17" width="4" height="1" fill="#16161e"/>
+      {/* Green frog feet */}
+      <rect x="3" y="20" width="4" height="1" fill="#5a9e3a"/>
+      <rect x="9" y="20" width="4" height="1" fill="#5a9e3a"/>
+      <rect x="3" y="20" width="1" height="1" fill="#6ab548"/>
+      <rect x="6" y="20" width="1" height="1" fill="#6ab548"/>
+      <rect x="9" y="20" width="1" height="1" fill="#6ab548"/>
+      <rect x="12" y="20" width="1" height="1" fill="#6ab548"/>
+    </svg>
+  );
+}
+
+function DuckySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - bright yellow */}
+      <rect x="3" y="0" width="10" height="8" fill="#f5d800"/>
+      {/* Lighter yellow top */}
+      <rect x="4" y="0" width="8" height="3" fill="#ffe033"/>
+      {/* Eyes - black beady */}
+      <rect x="5" y="2" width="2" height="2" fill="#111111"/>
+      <rect x="9" y="2" width="2" height="2" fill="#111111"/>
+      <rect x="5" y="2" width="1" height="1" fill="#ffffff"/>
+      <rect x="9" y="2" width="1" height="1" fill="#ffffff"/>
+      {/* Orange beak */}
+      <rect x="6" y="5" width="4" height="2" fill="#ff8c00"/>
+      <rect x="6" y="6" width="4" height="1" fill="#e67a00"/>
+      {/* Neck */}
+      <rect x="5" y="7" width="6" height="1" fill="#f5d800"/>
+      {/* Body - all yellow */}
+      <rect x="3" y="8" width="10" height="7" fill="#f5d800"/>
+      {/* Shading on body */}
+      <rect x="3" y="8" width="10" height="1" fill="#ffe033"/>
+      <rect x="4" y="10" width="8" height="1" fill="#e8c800"/>
+      <rect x="4" y="13" width="8" height="1" fill="#e8c800"/>
+      {/* Belly - lighter circle */}
+      <rect x="5" y="9" width="6" height="5" fill="#ffe880"/>
+      <rect x="6" y="9" width="4" height="5" fill="#fff0a0"/>
+      {/* Arms - yellow wings */}
+      <rect x="0" y="8" width="3" height="7" fill="#f5d800"/>
+      <rect x="0" y="8" width="1" height="7" fill="#e8c800"/>
+      <rect x="13" y="8" width="3" height="7" fill="#f5d800"/>
+      <rect x="15" y="8" width="1" height="7" fill="#e8c800"/>
+      {/* Wing tips */}
+      <rect x="0" y="13" width="3" height="2" fill="#e8c800"/>
+      <rect x="13" y="13" width="3" height="2" fill="#e8c800"/>
+      {/* Feet - orange */}
+      <rect x="3" y="15" width="10" height="5" fill="#f5d800"/>
+      <rect x="3" y="16" width="10" height="1" fill="#e8c800"/>
+      <rect x="3" y="18" width="10" height="1" fill="#e8c800"/>
+      <rect x="7" y="15" width="2" height="5" fill="#e8c800"/>
+      {/* Orange webbed feet */}
+      <rect x="2" y="20" width="5" height="1" fill="#ff8c00"/>
+      <rect x="9" y="20" width="5" height="1" fill="#ff8c00"/>
+      <rect x="3" y="20" width="1" height="1" fill="#e67a00"/>
+      <rect x="6" y="20" width="1" height="1" fill="#e67a00"/>
+      <rect x="9" y="20" width="1" height="1" fill="#e67a00"/>
+      <rect x="12" y="20" width="1" height="1" fill="#e67a00"/>
+    </svg>
+  );
+}
+
+function RodlicaSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Chicken hat - white */}
+      <rect x="4" y="0" width="8" height="3" fill="#f0f0f0"/>
+      {/* Red comb on hat */}
+      <rect x="6" y="0" width="1" height="1" fill="#cc2222"/>
+      <rect x="8" y="0" width="2" height="1" fill="#cc2222"/>
+      <rect x="7" y="0" width="1" height="2" fill="#e03030"/>
+      {/* Orange beak on hat */}
+      <rect x="6" y="2" width="4" height="1" fill="#ff8c00"/>
+      {/* Hat brim */}
+      <rect x="3" y="3" width="10" height="1" fill="#e0e0e0"/>
+      {/* Dark face */}
+      <rect x="4" y="3" width="8" height="5" fill="#2a1a0a"/>
+      <rect x="5" y="3" width="6" height="4" fill="#3a2510"/>
+      {/* Dark blue/grey eyes */}
+      <rect x="5" y="4" width="2" height="2" fill="#4a6080"/>
+      <rect x="9" y="4" width="2" height="2" fill="#4a6080"/>
+      <rect x="5" y="4" width="1" height="1" fill="#6080a0"/>
+      <rect x="9" y="4" width="1" height="1" fill="#6080a0"/>
+      {/* Mouth */}
+      <rect x="7" y="6" width="2" height="1" fill="#1a0d03"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#2a1a0a"/>
+      {/* White outfit body */}
+      <rect x="3" y="8" width="10" height="7" fill="#f0f0f0"/>
+      {/* Black center stripe */}
+      <rect x="7" y="8" width="2" height="7" fill="#1a1a1a"/>
+      {/* Black collar/lapels */}
+      <rect x="5" y="8" width="2" height="4" fill="#1a1a1a"/>
+      <rect x="9" y="8" width="2" height="4" fill="#1a1a1a"/>
+      {/* White inner shirt */}
+      <rect x="6" y="9" width="4" height="3" fill="#f8f8f8"/>
+      {/* Button details */}
+      <rect x="7" y="10" width="1" height="1" fill="#cccccc"/>
+      <rect x="8" y="12" width="1" height="1" fill="#cccccc"/>
+      {/* Arms - white with black trim */}
+      <rect x="0" y="8" width="3" height="7" fill="#f0f0f0"/>
+      <rect x="0" y="8" width="1" height="7" fill="#1a1a1a"/>
+      <rect x="13" y="8" width="3" height="7" fill="#f0f0f0"/>
+      <rect x="15" y="8" width="1" height="7" fill="#1a1a1a"/>
+      {/* Dark hands */}
+      <rect x="0" y="14" width="3" height="1" fill="#2a1a0a"/>
+      <rect x="13" y="14" width="3" height="1" fill="#2a1a0a"/>
+      {/* White skirt/lower body */}
+      <rect x="3" y="15" width="10" height="4" fill="#f0f0f0"/>
+      <rect x="7" y="15" width="2" height="4" fill="#1a1a1a"/>
+      <rect x="3" y="18" width="10" height="1" fill="#e0e0e0"/>
+      {/* Golden feet */}
+      <rect x="3" y="19" width="4" height="2" fill="#d4a017"/>
+      <rect x="9" y="19" width="4" height="2" fill="#d4a017"/>
+      <rect x="3" y="20" width="4" height="1" fill="#b8860b"/>
+      <rect x="9" y="20" width="4" height="1" fill="#b8860b"/>
+      <rect x="4" y="20" width="2" height="1" fill="#ffd700"/>
+      <rect x="10" y="20" width="2" height="1" fill="#ffd700"/>
+    </svg>
+  );
+}
+
+function GlitchSprite() {
+  // Rainbow static noise — a grid of random-looking coloured pixels
+  const colors = ["#ff0000","#ff6600","#ffff00","#00ff00","#00ffff","#0000ff","#ff00ff","#ffffff","#000000","#ff69b4","#00ff88","#ff4400"];
+  const c = (i) => colors[i % colors.length];
+  // Deterministic "random" grid using a simple hash
+  const px = (x, y) => colors[(x * 7 + y * 13 + x * y * 3) % colors.length];
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - full rainbow noise */}
+      {[...Array(8)].map((_, y) => [...Array(10)].map((_, x) => (
+        <rect key={`h${x}${y}`} x={3+x} y={y} width="1" height="1" fill={px(x+3, y)}/>
+      )))}
+      {/* Body */}
+      {[...Array(7)].map((_, y) => [...Array(10)].map((_, x) => (
+        <rect key={`b${x}${y}`} x={3+x} y={8+y} width="1" height="1" fill={px(x+5, y+8)}/>
+      )))}
+      {/* Left arm */}
+      {[...Array(7)].map((_, y) => [...Array(3)].map((_, x) => (
+        <rect key={`la${x}${y}`} x={x} y={8+y} width="1" height="1" fill={px(x+1, y+9)}/>
+      )))}
+      {/* Right arm */}
+      {[...Array(7)].map((_, y) => [...Array(3)].map((_, x) => (
+        <rect key={`ra${x}${y}`} x={13+x} y={8+y} width="1" height="1" fill={px(x+14, y+9)}/>
+      )))}
+      {/* Legs */}
+      {[...Array(6)].map((_, y) => [...Array(10)].map((_, x) => (
+        <rect key={`l${x}${y}`} x={3+x} y={15+y} width="1" height="1" fill={px(x+4, y+15)}/>
+      )))}
+      {/* Glitch scan lines for effect */}
+      <rect x="0" y="4"  width="16" height="1" fill="rgba(255,255,255,0.15)"/>
+      <rect x="0" y="10" width="16" height="1" fill="rgba(0,0,0,0.2)"/>
+      <rect x="0" y="16" width="16" height="1" fill="rgba(255,255,255,0.1)"/>
+    </svg>
+  );
+}
+
+function EnderSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - black with purple void armour */}
+      <rect x="3" y="0" width="10" height="8" fill="#0d0010"/>
+      {/* Purple helmet plates */}
+      <rect x="3" y="0" width="10" height="2" fill="#5500aa"/>
+      <rect x="3" y="0" width="2" height="8" fill="#3d0080"/>
+      <rect x="11" y="0" width="2" height="8" fill="#3d0080"/>
+      <rect x="4" y="2" width="8" height="1" fill="#6600cc"/>
+      {/* Dark face beneath visor */}
+      <rect x="5" y="3" width="6" height="4" fill="#0a000f"/>
+      {/* Purple glowing eyes */}
+      <rect x="5" y="3" width="2" height="2" fill="#aa00ff"/>
+      <rect x="9" y="3" width="2" height="2" fill="#aa00ff"/>
+      <rect x="5" y="3" width="1" height="1" fill="#dd88ff"/>
+      <rect x="9" y="3" width="1" height="1" fill="#dd88ff"/>
+      {/* Void wisps around head */}
+      <rect x="3" y="6" width="1" height="1" fill="#6600cc"/>
+      <rect x="12" y="5" width="1" height="1" fill="#6600cc"/>
+      <rect x="4" y="7" width="2" height="1" fill="#3d0080"/>
+      <rect x="10" y="7" width="2" height="1" fill="#3d0080"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#0d0010"/>
+      {/* Body - black void armour with purple details */}
+      <rect x="3" y="8" width="10" height="7" fill="#0d0010"/>
+      {/* Purple chest plate */}
+      <rect x="4" y="8" width="8" height="5" fill="#3d0080"/>
+      <rect x="5" y="8" width="6" height="4" fill="#5500aa"/>
+      {/* Armour cracks/details */}
+      <rect x="5" y="9" width="1" height="3" fill="#6600cc"/>
+      <rect x="10" y="9" width="1" height="3" fill="#6600cc"/>
+      <rect x="6" y="10" width="4" height="1" fill="#7700ee"/>
+      <rect x="7" y="9" width="2" height="3" fill="#3d0080"/>
+      {/* Lower armour */}
+      <rect x="4" y="12" width="8" height="3" fill="#2a0055"/>
+      <rect x="5" y="13" width="6" height="1" fill="#3d0080"/>
+      <rect x="3" y="13" width="1" height="2" fill="#6600cc"/>
+      <rect x="12" y="13" width="1" height="2" fill="#6600cc"/>
+      {/* Arms - void armour */}
+      <rect x="0" y="8" width="3" height="7" fill="#2a0055"/>
+      <rect x="0" y="8" width="3" height="2" fill="#5500aa"/>
+      <rect x="0" y="11" width="3" height="2" fill="#3d0080"/>
+      <rect x="0" y="13" width="3" height="2" fill="#6600cc"/>
+      <rect x="13" y="8" width="3" height="7" fill="#2a0055"/>
+      <rect x="13" y="8" width="3" height="2" fill="#5500aa"/>
+      <rect x="13" y="11" width="3" height="2" fill="#3d0080"/>
+      <rect x="13" y="13" width="3" height="2" fill="#6600cc"/>
+      {/* Purple fists */}
+      <rect x="0" y="14" width="3" height="1" fill="#aa00ff"/>
+      <rect x="13" y="14" width="3" height="1" fill="#aa00ff"/>
+      {/* Legs - dark void with purple glow */}
+      <rect x="3" y="15" width="10" height="5" fill="#0d0010"/>
+      <rect x="3" y="15" width="4" height="5" fill="#2a0055"/>
+      <rect x="9" y="15" width="4" height="5" fill="#2a0055"/>
+      <rect x="7" y="15" width="2" height="5" fill="#0d0010"/>
+      <rect x="3" y="16" width="4" height="1" fill="#3d0080"/>
+      <rect x="9" y="16" width="4" height="1" fill="#3d0080"/>
+      <rect x="3" y="18" width="4" height="1" fill="#5500aa"/>
+      <rect x="9" y="18" width="4" height="1" fill="#5500aa"/>
+      {/* Purple glowing feet */}
+      <rect x="3" y="20" width="4" height="1" fill="#6600cc"/>
+      <rect x="9" y="20" width="4" height="1" fill="#6600cc"/>
+      <rect x="4" y="20" width="2" height="1" fill="#aa00ff"/>
+      <rect x="10" y="20" width="2" height="1" fill="#aa00ff"/>
+    </svg>
+  );
+}
+
+function HackerSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - white base */}
+      <rect x="3" y="0" width="10" height="8" fill="#ffffff"/>
+      {/* Checkerboard face pattern */}
+      <rect x="3" y="0" width="2" height="2" fill="#000000"/>
+      <rect x="7" y="0" width="2" height="2" fill="#000000"/>
+      <rect x="11" y="0" width="2" height="2" fill="#000000"/>
+      <rect x="5" y="2" width="2" height="2" fill="#000000"/>
+      <rect x="9" y="2" width="2" height="2" fill="#000000"/>
+      <rect x="3" y="4" width="2" height="2" fill="#000000"/>
+      <rect x="7" y="4" width="2" height="2" fill="#000000"/>
+      <rect x="11" y="4" width="2" height="2" fill="#000000"/>
+      <rect x="5" y="6" width="2" height="2" fill="#000000"/>
+      <rect x="9" y="6" width="2" height="2" fill="#000000"/>
+      {/* Eyes - white cutouts in checker */}
+      <rect x="4" y="2" width="3" height="2" fill="#ffffff"/>
+      <rect x="9" y="2" width="3" height="2" fill="#ffffff"/>
+      {/* Black pupils */}
+      <rect x="5" y="2" width="1" height="2" fill="#000000"/>
+      <rect x="10" y="2" width="1" height="2" fill="#000000"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#ffffff"/>
+      {/* Black suit jacket */}
+      <rect x="3" y="8" width="10" height="7" fill="#111111"/>
+      {/* White shirt center */}
+      <rect x="6" y="8" width="4" height="7" fill="#ffffff"/>
+      <rect x="7" y="8" width="2" height="7" fill="#eeeeee"/>
+      {/* Black lapels */}
+      <rect x="5" y="8" width="2" height="5" fill="#111111"/>
+      <rect x="9" y="8" width="2" height="5" fill="#111111"/>
+      {/* Suit shading */}
+      <rect x="3" y="9" width="2" height="1" fill="#222222"/>
+      <rect x="11" y="9" width="2" height="1" fill="#222222"/>
+      <rect x="3" y="12" width="2" height="1" fill="#222222"/>
+      <rect x="11" y="12" width="2" height="1" fill="#222222"/>
+      {/* Tie knot */}
+      <rect x="7" y="9" width="2" height="1" fill="#111111"/>
+      {/* Arms - black suit */}
+      <rect x="0" y="8" width="3" height="7" fill="#111111"/>
+      <rect x="0" y="8" width="1" height="7" fill="#1a1a1a"/>
+      <rect x="13" y="8" width="3" height="7" fill="#111111"/>
+      <rect x="15" y="8" width="1" height="7" fill="#1a1a1a"/>
+      {/* White cuffs */}
+      <rect x="0" y="13" width="3" height="2" fill="#ffffff"/>
+      <rect x="13" y="13" width="3" height="2" fill="#ffffff"/>
+      {/* Black pants */}
+      <rect x="3" y="15" width="10" height="5" fill="#111111"/>
+      <rect x="7" y="15" width="2" height="5" fill="#0a0a0a"/>
+      <rect x="3" y="16" width="4" height="1" fill="#1a1a1a"/>
+      <rect x="9" y="16" width="4" height="1" fill="#1a1a1a"/>
+      <rect x="3" y="18" width="4" height="1" fill="#222222"/>
+      <rect x="9" y="18" width="4" height="1" fill="#222222"/>
+      {/* Black shoes with white sole */}
+      <rect x="3" y="20" width="4" height="1" fill="#111111"/>
+      <rect x="9" y="20" width="4" height="1" fill="#111111"/>
+      <rect x="4" y="20" width="2" height="1" fill="#333333"/>
+      <rect x="10" y="20" width="2" height="1" fill="#333333"/>
+    </svg>
+  );
+}
+
+function DarkenSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Horns */}
+      <rect x="4" y="0" width="2" height="2" fill="#8b0000"/>
+      <rect x="10" y="0" width="2" height="2" fill="#8b0000"/>
+      <rect x="5" y="1" width="1" height="2" fill="#cc0000"/>
+      <rect x="10" y="1" width="1" height="2" fill="#cc0000"/>
+      {/* Head - deep red */}
+      <rect x="3" y="2" width="10" height="6" fill="#cc2200"/>
+      {/* Head shading */}
+      <rect x="3" y="2" width="2" height="6" fill="#aa1800"/>
+      <rect x="11" y="2" width="2" height="6" fill="#aa1800"/>
+      <rect x="4" y="2" width="8" height="1" fill="#dd3300"/>
+      {/* Dark sunken eyes */}
+      <rect x="4" y="3" width="3" height="2" fill="#1a0000"/>
+      <rect x="9" y="3" width="3" height="2" fill="#1a0000"/>
+      {/* Red glowing pupils */}
+      <rect x="5" y="3" width="1" height="1" fill="#ff2200"/>
+      <rect x="10" y="3" width="1" height="1" fill="#ff2200"/>
+      {/* Nose */}
+      <rect x="7" y="5" width="2" height="1" fill="#8b0000"/>
+      {/* Scowling mouth */}
+      <rect x="5" y="6" width="6" height="1" fill="#1a0000"/>
+      <rect x="6" y="6" width="1" height="1" fill="#cc2200"/>
+      <rect x="9" y="6" width="1" height="1" fill="#cc2200"/>
+      {/* Chin detail */}
+      <rect x="6" y="7" width="4" height="1" fill="#aa1800"/>
+      {/* Dark armour body */}
+      <rect x="3" y="8" width="10" height="7" fill="#1a0000"/>
+      {/* Red armour chest plates */}
+      <rect x="4" y="8" width="8" height="2" fill="#8b0000"/>
+      <rect x="5" y="8" width="6" height="3" fill="#cc2200"/>
+      <rect x="6" y="9" width="4" height="2" fill="#aa1800"/>
+      {/* Armour centre gap */}
+      <rect x="7" y="8" width="2" height="4" fill="#1a0000"/>
+      {/* Red side details */}
+      <rect x="3" y="10" width="2" height="5" fill="#8b0000"/>
+      <rect x="11" y="10" width="2" height="5" fill="#8b0000"/>
+      {/* Lower armour belt */}
+      <rect x="3" y="13" width="10" height="2" fill="#cc0000"/>
+      <rect x="4" y="13" width="8" height="1" fill="#ff1100"/>
+      <rect x="7" y="13" width="2" height="2" fill="#8b0000"/>
+      {/* Arms - dark with red plates */}
+      <rect x="0" y="8" width="3" height="7" fill="#1a0000"/>
+      <rect x="0" y="8" width="3" height="3" fill="#8b0000"/>
+      <rect x="0" y="12" width="3" height="2" fill="#cc2200"/>
+      <rect x="13" y="8" width="3" height="7" fill="#1a0000"/>
+      <rect x="13" y="8" width="3" height="3" fill="#8b0000"/>
+      <rect x="13" y="12" width="3" height="2" fill="#cc2200"/>
+      {/* Red clawed fists */}
+      <rect x="0" y="14" width="3" height="1" fill="#cc0000"/>
+      <rect x="13" y="14" width="3" height="1" fill="#cc0000"/>
+      {/* Black legs */}
+      <rect x="3" y="15" width="10" height="5" fill="#0d0000"/>
+      <rect x="7" y="15" width="2" height="5" fill="#1a0000"/>
+      {/* Red leg stripes */}
+      <rect x="3" y="16" width="4" height="1" fill="#8b0000"/>
+      <rect x="9" y="16" width="4" height="1" fill="#8b0000"/>
+      <rect x="3" y="19" width="4" height="1" fill="#cc0000"/>
+      <rect x="9" y="19" width="4" height="1" fill="#cc0000"/>
+      {/* Dark red feet */}
+      <rect x="3" y="20" width="4" height="1" fill="#8b0000"/>
+      <rect x="9" y="20" width="4" height="1" fill="#8b0000"/>
+      <rect x="4" y="20" width="2" height="1" fill="#cc0000"/>
+      <rect x="10" y="20" width="2" height="1" fill="#cc0000"/>
+    </svg>
+  );
+}
+
+function ShadowDragoSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - pure black */}
+      <rect x="3" y="0" width="10" height="8" fill="#0a0a0a"/>
+      {/* Black checkerboard texture on head */}
+      <rect x="3" y="0" width="2" height="2" fill="#111111"/>
+      <rect x="7" y="0" width="2" height="2" fill="#111111"/>
+      <rect x="11" y="0" width="2" height="2" fill="#111111"/>
+      <rect x="5" y="2" width="2" height="2" fill="#111111"/>
+      <rect x="9" y="2" width="2" height="2" fill="#111111"/>
+      <rect x="3" y="4" width="2" height="2" fill="#111111"/>
+      <rect x="7" y="4" width="2" height="2" fill="#111111"/>
+      <rect x="11" y="4" width="2" height="2" fill="#111111"/>
+      <rect x="5" y="6" width="2" height="2" fill="#111111"/>
+      <rect x="9" y="6" width="2" height="2" fill="#111111"/>
+      {/* White glowing eyes */}
+      <rect x="4" y="3" width="3" height="2" fill="#ffffff"/>
+      <rect x="9" y="3" width="3" height="2" fill="#ffffff"/>
+      {/* Black pupils */}
+      <rect x="5" y="3" width="1" height="2" fill="#111111"/>
+      <rect x="10" y="3" width="1" height="2" fill="#111111"/>
+      {/* Cyan glow under eyes */}
+      <rect x="4" y="5" width="3" height="1" fill="#00cfff44"/>
+      <rect x="9" y="5" width="3" height="1" fill="#00cfff44"/>
+      {/* Neck - cyan teal */}
+      <rect x="6" y="7" width="4" height="1" fill="#00aacc"/>
+      {/* Body - blue checkered like Drago skin */}
+      <rect x="3" y="8" width="10" height="7" fill="#0044aa"/>
+      <rect x="3" y="8" width="2" height="2" fill="#0066cc"/>
+      <rect x="7" y="8" width="2" height="2" fill="#0066cc"/>
+      <rect x="11" y="8" width="2" height="2" fill="#0066cc"/>
+      <rect x="5" y="10" width="2" height="2" fill="#0066cc"/>
+      <rect x="9" y="10" width="2" height="2" fill="#0066cc"/>
+      <rect x="3" y="12" width="2" height="2" fill="#0066cc"/>
+      <rect x="7" y="12" width="2" height="2" fill="#0066cc"/>
+      <rect x="11" y="12" width="2" height="2" fill="#0066cc"/>
+      {/* Cyan chest accent */}
+      <rect x="6" y="9" width="4" height="3" fill="#00aacc"/>
+      <rect x="7" y="9" width="2" height="3" fill="#00cfff"/>
+      {/* Dark dividers */}
+      <rect x="3" y="10" width="10" height="1" fill="#002266"/>
+      <rect x="3" y="12" width="10" height="1" fill="#002266"/>
+      <rect x="3" y="14" width="10" height="1" fill="#002266"/>
+      {/* Arms - blue checkered */}
+      <rect x="0" y="8" width="3" height="7" fill="#0044aa"/>
+      <rect x="0" y="8" width="3" height="2" fill="#0066cc"/>
+      <rect x="0" y="11" width="3" height="2" fill="#0066cc"/>
+      <rect x="0" y="13" width="3" height="2" fill="#00aacc"/>
+      <rect x="13" y="8" width="3" height="7" fill="#0044aa"/>
+      <rect x="13" y="8" width="3" height="2" fill="#0066cc"/>
+      <rect x="13" y="11" width="3" height="2" fill="#0066cc"/>
+      <rect x="13" y="13" width="3" height="2" fill="#00aacc"/>
+      {/* Cyan claws */}
+      <rect x="0" y="14" width="3" height="1" fill="#00cfff"/>
+      <rect x="13" y="14" width="3" height="1" fill="#00cfff"/>
+      {/* Legs - dark blue checkered */}
+      <rect x="3" y="15" width="10" height="5" fill="#0033aa"/>
+      <rect x="3" y="15" width="4" height="2" fill="#0055cc"/>
+      <rect x="9" y="15" width="4" height="2" fill="#0055cc"/>
+      <rect x="3" y="17" width="4" height="2" fill="#002288"/>
+      <rect x="9" y="17" width="4" height="2" fill="#002288"/>
+      <rect x="7" y="15" width="2" height="5" fill="#002266"/>
+      {/* Cyan glowing feet */}
+      <rect x="3" y="20" width="4" height="1" fill="#0066cc"/>
+      <rect x="9" y="20" width="4" height="1" fill="#0066cc"/>
+      <rect x="4" y="20" width="2" height="1" fill="#00cfff"/>
+      <rect x="10" y="20" width="2" height="1" fill="#00cfff"/>
+    </svg>
+  );
+}
+
+function SwagCaggySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Brown hair */}
+      <rect x="3" y="0" width="10" height="3" fill="#5c3317"/>
+      <rect x="4" y="1" width="8" height="2" fill="#6b3d1e"/>
+      {/* Dark face */}
+      <rect x="3" y="2" width="10" height="6" fill="#2a1506"/>
+      <rect x="4" y="3" width="8" height="4" fill="#3a1e08"/>
+      {/* Checkerboard swag glasses */}
+      <rect x="4" y="3" width="8" height="2" fill="#111111"/>
+      <rect x="4" y="3" width="2" height="2" fill="#cc44ff"/>
+      <rect x="8" y="3" width="2" height="2" fill="#cc44ff"/>
+      <rect x="6" y="3" width="2" height="1" fill="#cc44ff"/>
+      <rect x="10" y="3" width="2" height="1" fill="#cc44ff"/>
+      <rect x="6" y="4" width="2" height="1" fill="#111111"/>
+      <rect x="10" y="4" width="2" height="1" fill="#111111"/>
+      {/* Glasses shine */}
+      <rect x="4" y="3" width="1" height="1" fill="#ffffff"/>
+      <rect x="8" y="3" width="1" height="1" fill="#ffffff"/>
+      {/* Nose & mouth */}
+      <rect x="7" y="6" width="2" height="1" fill="#1a0d03"/>
+      <rect x="6" y="7" width="4" height="1" fill="#2a1506"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#2a1506"/>
+      {/* Black jacket body */}
+      <rect x="3" y="8" width="10" height="7" fill="#111111"/>
+      {/* Red side stripes */}
+      <rect x="3" y="8" width="2" height="7" fill="#cc1111"/>
+      <rect x="11" y="8" width="2" height="7" fill="#cc1111"/>
+      {/* White chest panel */}
+      <rect x="5" y="8" width="6" height="7" fill="#e8e8f0"/>
+      {/* Red cross / chest logo */}
+      <rect x="7" y="8" width="2" height="7" fill="#cc1111"/>
+      <rect x="5" y="11" width="6" height="2" fill="#cc1111"/>
+      {/* Purple glow accent on chest */}
+      <rect x="6" y="10" width="1" height="1" fill="#cc44ff"/>
+      <rect x="9" y="10" width="1" height="1" fill="#cc44ff"/>
+      {/* Arms - black with red stripe */}
+      <rect x="0" y="8" width="3" height="7" fill="#111111"/>
+      <rect x="2" y="8" width="1" height="7" fill="#cc1111"/>
+      <rect x="13" y="8" width="3" height="7" fill="#111111"/>
+      <rect x="13" y="8" width="1" height="7" fill="#cc1111"/>
+      {/* Dark hands */}
+      <rect x="0" y="14" width="3" height="1" fill="#2a1506"/>
+      <rect x="13" y="14" width="3" height="1" fill="#2a1506"/>
+      {/* Pants - black with red and white stripes */}
+      <rect x="3" y="15" width="10" height="5" fill="#111111"/>
+      <rect x="3" y="15" width="1" height="5" fill="#cc1111"/>
+      <rect x="12" y="15" width="1" height="5" fill="#cc1111"/>
+      <rect x="4" y="15" width="1" height="5" fill="#e8e8f0"/>
+      <rect x="11" y="15" width="1" height="5" fill="#e8e8f0"/>
+      <rect x="7" y="15" width="2" height="5" fill="#0a0a0a"/>
+      {/* Purple boots */}
+      <rect x="3" y="19" width="4" height="2" fill="#6622aa"/>
+      <rect x="9" y="19" width="4" height="2" fill="#6622aa"/>
+      <rect x="3" y="20" width="4" height="1" fill="#cc44ff"/>
+      <rect x="9" y="20" width="4" height="1" fill="#cc44ff"/>
+    </svg>
+  );
+}
+
+function SwagChickeySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - white duck */}
+      <rect x="3" y="0" width="10" height="8" fill="#f0f0f0"/>
+      {/* Thug life checkerboard shades */}
+      <rect x="3" y="2" width="10" height="3" fill="#111111"/>
+      {/* Checker pattern on shades */}
+      <rect x="3" y="2" width="2" height="1" fill="#444444"/>
+      <rect x="7" y="2" width="2" height="1" fill="#444444"/>
+      <rect x="11" y="2" width="2" height="1" fill="#444444"/>
+      <rect x="5" y="3" width="2" height="1" fill="#444444"/>
+      <rect x="9" y="3" width="2" height="1" fill="#444444"/>
+      <rect x="3" y="4" width="2" height="1" fill="#444444"/>
+      <rect x="7" y="4" width="2" height="1" fill="#444444"/>
+      <rect x="11" y="4" width="2" height="1" fill="#444444"/>
+      {/* Glasses shine */}
+      <rect x="4" y="2" width="1" height="1" fill="#888888"/>
+      <rect x="9" y="2" width="1" height="1" fill="#888888"/>
+      {/* Orange beak */}
+      <rect x="6" y="5" width="4" height="2" fill="#f5a623"/>
+      <rect x="7" y="6" width="2" height="1" fill="#e8932b"/>
+      {/* Red wattle */}
+      <rect x="7" y="7" width="2" height="1" fill="#cc0022"/>
+      {/* Body - blue plaid shirt */}
+      <rect x="3" y="8" width="10" height="7" fill="#4a7ab5"/>
+      <rect x="3" y="9" width="10" height="1" fill="#3a6aa5"/>
+      <rect x="3" y="11" width="10" height="1" fill="#3a6aa5"/>
+      <rect x="3" y="13" width="10" height="1" fill="#3a6aa5"/>
+      <rect x="5" y="8" width="1" height="7" fill="#3a6aa5"/>
+      <rect x="8" y="8" width="1" height="7" fill="#3a6aa5"/>
+      <rect x="11" y="8" width="1" height="7" fill="#3a6aa5"/>
+      {/* White chest */}
+      <rect x="6" y="8" width="4" height="4" fill="#f0f0f0"/>
+      <rect x="7" y="8" width="2" height="4" fill="#e8e8e8"/>
+      {/* Gold bling chain */}
+      <rect x="5" y="10" width="6" height="1" fill="#ffaa00"/>
+      <rect x="6" y="11" width="4" height="1" fill="#ffcc00"/>
+      <rect x="7" y="12" width="2" height="1" fill="#ffaa00"/>
+      {/* Arms - white wings */}
+      <rect x="0" y="8" width="3" height="6" fill="#4a7ab5"/>
+      <rect x="13" y="8" width="3" height="6" fill="#4a7ab5"/>
+      <rect x="0" y="14" width="3" height="1" fill="#f0f0f0"/>
+      <rect x="13" y="14" width="3" height="1" fill="#f0f0f0"/>
+      {/* Brown plaid pants */}
+      <rect x="3" y="15" width="10" height="5" fill="#8B6914"/>
+      <rect x="3" y="16" width="10" height="1" fill="#7a5c10"/>
+      <rect x="3" y="18" width="10" height="1" fill="#7a5c10"/>
+      <rect x="6" y="15" width="1" height="5" fill="#7a5c10"/>
+      <rect x="9" y="15" width="1" height="5" fill="#7a5c10"/>
+      {/* Gold feet */}
+      <rect x="3" y="20" width="4" height="1" fill="#ffaa00"/>
+      <rect x="9" y="20" width="4" height="1" fill="#ffaa00"/>
+      <rect x="4" y="20" width="2" height="1" fill="#ffcc00"/>
+      <rect x="10" y="20" width="2" height="1" fill="#ffcc00"/>
+    </svg>
+  );
+}
+
+function SwagDragoSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Dragon horns - cyan */}
+      <rect x="4" y="0" width="2" height="2" fill="#0088cc"/>
+      <rect x="10" y="0" width="2" height="2" fill="#0088cc"/>
+      <rect x="5" y="1" width="1" height="2" fill="#00aaee"/>
+      <rect x="10" y="1" width="1" height="2" fill="#00aaee"/>
+      {/* Head - blue checkered */}
+      <rect x="3" y="2" width="10" height="6" fill="#1565c0"/>
+      <rect x="3" y="2" width="2" height="2" fill="#1976d2"/>
+      <rect x="7" y="2" width="2" height="2" fill="#1976d2"/>
+      <rect x="11" y="2" width="2" height="2" fill="#1976d2"/>
+      <rect x="5" y="4" width="2" height="2" fill="#1976d2"/>
+      <rect x="9" y="4" width="2" height="2" fill="#1976d2"/>
+      {/* Thug life shades - black with white checker */}
+      <rect x="3" y="3" width="10" height="3" fill="#111111"/>
+      <rect x="3" y="3" width="2" height="1" fill="#ffffff"/>
+      <rect x="7" y="3" width="2" height="1" fill="#ffffff"/>
+      <rect x="11" y="3" width="2" height="1" fill="#ffffff"/>
+      <rect x="5" y="4" width="2" height="1" fill="#ffffff"/>
+      <rect x="9" y="4" width="2" height="1" fill="#ffffff"/>
+      <rect x="3" y="4" width="2" height="1" fill="#111111"/>
+      <rect x="7" y="4" width="2" height="1" fill="#111111"/>
+      <rect x="11" y="4" width="2" height="1" fill="#111111"/>
+      {/* Shine on shades */}
+      <rect x="4" y="3" width="1" height="1" fill="#aaaaaa"/>
+      <rect x="9" y="3" width="1" height="1" fill="#aaaaaa"/>
+      {/* Dragon snout */}
+      <rect x="6" y="6" width="4" height="2" fill="#1976d2"/>
+      <rect x="7" y="7" width="2" height="1" fill="#0d47a1"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#00aaee"/>
+      {/* Body - blue checkered */}
+      <rect x="3" y="8" width="10" height="7" fill="#1565c0"/>
+      <rect x="3" y="8" width="2" height="2" fill="#1976d2"/>
+      <rect x="7" y="8" width="2" height="2" fill="#1976d2"/>
+      <rect x="11" y="8" width="2" height="2" fill="#1976d2"/>
+      <rect x="5" y="10" width="2" height="2" fill="#1976d2"/>
+      <rect x="9" y="10" width="2" height="2" fill="#1976d2"/>
+      <rect x="3" y="12" width="2" height="2" fill="#1976d2"/>
+      <rect x="7" y="12" width="2" height="2" fill="#1976d2"/>
+      <rect x="11" y="12" width="2" height="2" fill="#1976d2"/>
+      {/* Cyan chest glow */}
+      <rect x="6" y="9" width="4" height="3" fill="#00aaee"/>
+      <rect x="7" y="9" width="2" height="3" fill="#00eeff"/>
+      {/* Dark dividers */}
+      <rect x="3" y="10" width="10" height="1" fill="#0d47a1"/>
+      <rect x="3" y="12" width="10" height="1" fill="#0d47a1"/>
+      <rect x="3" y="14" width="10" height="1" fill="#0d47a1"/>
+      {/* Arms - blue checkered */}
+      <rect x="0" y="8" width="3" height="7" fill="#1565c0"/>
+      <rect x="0" y="8" width="3" height="2" fill="#1976d2"/>
+      <rect x="0" y="11" width="3" height="2" fill="#1976d2"/>
+      <rect x="0" y="13" width="3" height="2" fill="#00aaee"/>
+      <rect x="13" y="8" width="3" height="7" fill="#1565c0"/>
+      <rect x="13" y="8" width="3" height="2" fill="#1976d2"/>
+      <rect x="13" y="11" width="3" height="2" fill="#1976d2"/>
+      <rect x="13" y="13" width="3" height="2" fill="#00aaee"/>
+      {/* Cyan claws */}
+      <rect x="0" y="14" width="3" height="1" fill="#00eeff"/>
+      <rect x="13" y="14" width="3" height="1" fill="#00eeff"/>
+      {/* Legs - dark blue checkered */}
+      <rect x="3" y="15" width="10" height="5" fill="#0d47a1"/>
+      <rect x="3" y="15" width="4" height="2" fill="#1565c0"/>
+      <rect x="9" y="15" width="4" height="2" fill="#1565c0"/>
+      <rect x="3" y="17" width="4" height="2" fill="#0a3880"/>
+      <rect x="9" y="17" width="4" height="2" fill="#0a3880"/>
+      <rect x="7" y="15" width="2" height="5" fill="#0a3880"/>
+      {/* Neon cyan feet */}
+      <rect x="3" y="20" width="4" height="1" fill="#1976d2"/>
+      <rect x="9" y="20" width="4" height="1" fill="#1976d2"/>
+      <rect x="4" y="20" width="2" height="1" fill="#00eeff"/>
+      <rect x="10" y="20" width="2" height="1" fill="#00eeff"/>
+    </svg>
+  );
+}
+
+function IronCaggySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - red Iron Man helmet */}
+      <rect x="3" y="0" width="10" height="8" fill="#cc1111"/>
+      {/* Gold forehead stripe */}
+      <rect x="4" y="0" width="8" height="2" fill="#d4af37"/>
+      {/* Dark face plate */}
+      <rect x="4" y="2" width="8" height="5" fill="#880000"/>
+      {/* Eye slits - glowing white/blue */}
+      <rect x="4" y="3" width="3" height="2" fill="#aaddff"/>
+      <rect x="9" y="3" width="3" height="2" fill="#aaddff"/>
+      <rect x="4" y="3" width="3" height="1" fill="#ffffff"/>
+      <rect x="9" y="3" width="3" height="1" fill="#ffffff"/>
+      {/* Cheek vents */}
+      <rect x="4" y="5" width="2" height="1" fill="#aa0000"/>
+      <rect x="10" y="5" width="2" height="1" fill="#aa0000"/>
+      {/* Chin plate */}
+      <rect x="5" y="6" width="6" height="2" fill="#cc1111"/>
+      <rect x="6" y="7" width="4" height="1" fill="#d4af37"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#880000"/>
+      {/* Body - red Iron Man armour */}
+      <rect x="3" y="8" width="10" height="7" fill="#cc1111"/>
+      {/* Gold shoulder plates */}
+      <rect x="3" y="8" width="3" height="3" fill="#d4af37"/>
+      <rect x="10" y="8" width="3" height="3" fill="#d4af37"/>
+      {/* Gold centre chest stripe */}
+      <rect x="6" y="8" width="4" height="7" fill="#d4af37"/>
+      {/* Arc reactor - glowing blue circle */}
+      <rect x="6" y="9" width="4" height="4" fill="#880000"/>
+      <rect x="7" y="9" width="2" height="4" fill="#aaddff"/>
+      <rect x="6" y="10" width="4" height="2" fill="#aaddff"/>
+      <rect x="7" y="10" width="2" height="2" fill="#ffffff"/>
+      {/* Armour panel lines */}
+      <rect x="3" y="11" width="3" height="1" fill="#aa0000"/>
+      <rect x="10" y="11" width="3" height="1" fill="#aa0000"/>
+      <rect x="3" y="13" width="3" height="1" fill="#aa0000"/>
+      <rect x="10" y="13" width="3" height="1" fill="#aa0000"/>
+      {/* Arms - red with gold bands */}
+      <rect x="0" y="8" width="3" height="7" fill="#cc1111"/>
+      <rect x="0" y="8" width="3" height="2" fill="#d4af37"/>
+      <rect x="0" y="12" width="3" height="2" fill="#d4af37"/>
+      <rect x="13" y="8" width="3" height="7" fill="#cc1111"/>
+      <rect x="13" y="8" width="3" height="2" fill="#d4af37"/>
+      <rect x="13" y="12" width="3" height="2" fill="#d4af37"/>
+      {/* Gold gauntlets */}
+      <rect x="0" y="14" width="3" height="1" fill="#d4af37"/>
+      <rect x="13" y="14" width="3" height="1" fill="#d4af37"/>
+      {/* Legs - red with gold knee plates */}
+      <rect x="3" y="15" width="10" height="5" fill="#cc1111"/>
+      <rect x="7" y="15" width="2" height="5" fill="#880000"/>
+      <rect x="3" y="16" width="4" height="2" fill="#d4af37"/>
+      <rect x="9" y="16" width="4" height="2" fill="#d4af37"/>
+      <rect x="3" y="18" width="4" height="1" fill="#aa0000"/>
+      <rect x="9" y="18" width="4" height="1" fill="#aa0000"/>
+      {/* Gold boots */}
+      <rect x="3" y="19" width="4" height="2" fill="#d4af37"/>
+      <rect x="9" y="19" width="4" height="2" fill="#d4af37"/>
+      <rect x="4" y="20" width="2" height="1" fill="#ffdd66"/>
+      <rect x="10" y="20" width="2" height="1" fill="#ffdd66"/>
+    </svg>
+  );
+}
+
+function SpiderChickeySprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* Head - red Spider-Man mask */}
+      <rect x="3" y="0" width="10" height="8" fill="#cc1111"/>
+      {/* White eye patches */}
+      <rect x="4" y="2" width="3" height="3" fill="#ffffff"/>
+      <rect x="9" y="2" width="3" height="3" fill="#ffffff"/>
+      {/* Eye outline black */}
+      <rect x="4" y="2" width="3" height="1" fill="#dddddd"/>
+      <rect x="9" y="2" width="3" height="1" fill="#dddddd"/>
+      <rect x="4" y="4" width="3" height="1" fill="#aaaaaa"/>
+      <rect x="9" y="4" width="3" height="1" fill="#aaaaaa"/>
+      {/* Black web lines on head */}
+      <rect x="3" y="1" width="10" height="1" fill="#aa0000"/>
+      <rect x="7" y="0" width="2" height="8" fill="#aa0000"/>
+      <rect x="3" y="5" width="10" height="1" fill="#aa0000"/>
+      <rect x="5" y="0" width="1" height="2" fill="#aa0000"/>
+      <rect x="10" y="0" width="1" height="2" fill="#aa0000"/>
+      {/* Beak - yellow (duck) */}
+      <rect x="6" y="5" width="4" height="2" fill="#f5a623"/>
+      <rect x="7" y="6" width="2" height="1" fill="#e8932b"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#cc1111"/>
+      {/* Body - red with black web pattern */}
+      <rect x="3" y="8" width="10" height="7" fill="#cc1111"/>
+      {/* Black web lines on body */}
+      <rect x="3" y="9" width="10" height="1" fill="#aa0000"/>
+      <rect x="3" y="11" width="10" height="1" fill="#aa0000"/>
+      <rect x="3" y="13" width="10" height="1" fill="#aa0000"/>
+      <rect x="5" y="8" width="1" height="7" fill="#aa0000"/>
+      <rect x="8" y="8" width="1" height="7" fill="#aa0000"/>
+      <rect x="11" y="8" width="1" height="7" fill="#aa0000"/>
+      {/* Blue chest panel */}
+      <rect x="5" y="8" width="6" height="7" fill="#1a1aaa"/>
+      <rect x="6" y="8" width="4" height="7" fill="#2222cc"/>
+      {/* Web on chest */}
+      <rect x="5" y="10" width="6" height="1" fill="#1111aa"/>
+      <rect x="7" y="8" width="2" height="7" fill="#1111aa"/>
+      <rect x="5" y="12" width="6" height="1" fill="#1111aa"/>
+      {/* Spider logo */}
+      <rect x="7" y="10" width="2" height="3" fill="#111111"/>
+      <rect x="6" y="11" width="4" height="1" fill="#111111"/>
+      <rect x="6" y="10" width="1" height="1" fill="#111111"/>
+      <rect x="9" y="10" width="1" height="1" fill="#111111"/>
+      {/* Arms - red with web */}
+      <rect x="0" y="8" width="3" height="7" fill="#cc1111"/>
+      <rect x="0" y="10" width="3" height="1" fill="#aa0000"/>
+      <rect x="0" y="12" width="3" height="1" fill="#aa0000"/>
+      <rect x="13" y="8" width="3" height="7" fill="#cc1111"/>
+      <rect x="13" y="10" width="3" height="1" fill="#aa0000"/>
+      <rect x="13" y="12" width="3" height="1" fill="#aa0000"/>
+      {/* White duck hands/web shooters */}
+      <rect x="0" y="14" width="3" height="1" fill="#f0f0f0"/>
+      <rect x="13" y="14" width="3" height="1" fill="#f0f0f0"/>
+      {/* Blue legs with web */}
+      <rect x="3" y="15" width="10" height="5" fill="#1a1aaa"/>
+      <rect x="7" y="15" width="2" height="5" fill="#1111aa"/>
+      <rect x="3" y="16" width="4" height="1" fill="#1111aa"/>
+      <rect x="9" y="16" width="4" height="1" fill="#1111aa"/>
+      <rect x="3" y="18" width="4" height="1" fill="#1111aa"/>
+      <rect x="9" y="18" width="4" height="1" fill="#1111aa"/>
+      {/* Red boots */}
+      <rect x="3" y="19" width="4" height="2" fill="#cc1111"/>
+      <rect x="9" y="19" width="4" height="2" fill="#cc1111"/>
+      <rect x="4" y="20" width="2" height="1" fill="#ee2222"/>
+      <rect x="10" y="20" width="2" height="1" fill="#ee2222"/>
+    </svg>
+  );
+}
+
+function MonkeyDDragoSprite() {
+  return (
+    <svg width="90" height="120" viewBox="0 0 16 21" style={{ imageRendering: "pixelated" }} xmlns="http://www.w3.org/2000/svg">
+      {/* White/silver furry hair on top */}
+      <rect x="3" y="0" width="10" height="3" fill="#e8e8e8"/>
+      <rect x="4" y="0" width="8" height="2" fill="#ffffff"/>
+      <rect x="3" y="1" width="1" height="2" fill="#cccccc"/>
+      <rect x="12" y="1" width="1" height="2" fill="#cccccc"/>
+      <rect x="5" y="0" width="1" height="1" fill="#dddddd"/>
+      <rect x="9" y="0" width="1" height="1" fill="#dddddd"/>
+      {/* Face - light skin */}
+      <rect x="3" y="2" width="10" height="6" fill="#d4a574"/>
+      <rect x="4" y="3" width="8" height="4" fill="#c8966a"/>
+      {/* White fur cheeks */}
+      <rect x="3" y="3" width="2" height="3" fill="#e8e8e8"/>
+      <rect x="11" y="3" width="2" height="3" fill="#e8e8e8"/>
+      {/* Red eyes */}
+      <rect x="5" y="3" width="2" height="2" fill="#cc0000"/>
+      <rect x="9" y="3" width="2" height="2" fill="#cc0000"/>
+      <rect x="5" y="3" width="1" height="1" fill="#ff3333"/>
+      <rect x="9" y="3" width="1" height="1" fill="#ff3333"/>
+      {/* Nose */}
+      <rect x="7" y="5" width="2" height="1" fill="#a0705a"/>
+      {/* Mouth */}
+      <rect x="6" y="6" width="4" height="1" fill="#8a5a44"/>
+      <rect x="7" y="7" width="2" height="1" fill="#d4a574"/>
+      {/* Neck */}
+      <rect x="6" y="7" width="4" height="1" fill="#d4a574"/>
+      {/* Grey armour body */}
+      <rect x="3" y="8" width="10" height="7" fill="#888899"/>
+      {/* Armour plates */}
+      <rect x="3" y="8" width="2" height="7" fill="#aaaabc"/>
+      <rect x="11" y="8" width="2" height="7" fill="#aaaabc"/>
+      <rect x="4" y="8" width="8" height="2" fill="#aaaabc"/>
+      {/* Bare chest centre */}
+      <rect x="5" y="10" width="6" height="5" fill="#c8966a"/>
+      <rect x="6" y="10" width="4" height="5" fill="#c09060"/>
+      {/* Chest muscle lines */}
+      <rect x="6" y="11" width="4" height="1" fill="#b08050"/>
+      <rect x="6" y="13" width="4" height="1" fill="#b08050"/>
+      <rect x="7" y="10" width="2" height="5" fill="#b88050"/>
+      {/* Shoulder armour */}
+      <rect x="3" y="8" width="3" height="3" fill="#999aaa"/>
+      <rect x="10" y="8" width="3" height="3" fill="#999aaa"/>
+      <rect x="4" y="9" width="2" height="1" fill="#bbbbcc"/>
+      <rect x="10" y="9" width="2" height="1" fill="#bbbbcc"/>
+      {/* Arms - skin with fur */}
+      <rect x="0" y="8" width="3" height="7" fill="#888899"/>
+      <rect x="0" y="8" width="3" height="2" fill="#999aaa"/>
+      <rect x="0" y="12" width="3" height="2" fill="#aaaabc"/>
+      <rect x="13" y="8" width="3" height="7" fill="#888899"/>
+      <rect x="13" y="8" width="3" height="2" fill="#999aaa"/>
+      <rect x="13" y="12" width="3" height="2" fill="#aaaabc"/>
+      {/* Hands - skin */}
+      <rect x="0" y="14" width="3" height="1" fill="#d4a574"/>
+      <rect x="13" y="14" width="3" height="1" fill="#d4a574"/>
+      {/* Purple shorts */}
+      <rect x="3" y="15" width="10" height="5" fill="#8855aa"/>
+      <rect x="7" y="15" width="2" height="5" fill="#6633aa"/>
+      <rect x="3" y="16" width="4" height="1" fill="#7744bb"/>
+      <rect x="9" y="16" width="4" height="1" fill="#7744bb"/>
+      <rect x="3" y="18" width="4" height="1" fill="#6633aa"/>
+      <rect x="9" y="18" width="4" height="1" fill="#6633aa"/>
+      {/* White fur feet */}
+      <rect x="3" y="19" width="4" height="2" fill="#d4a574"/>
+      <rect x="9" y="19" width="4" height="2" fill="#d4a574"/>
+      <rect x="3" y="20" width="4" height="1" fill="#e8e8e8"/>
+      <rect x="9" y="20" width="4" height="1" fill="#e8e8e8"/>
+      <rect x="4" y="20" width="2" height="1" fill="#ffffff"/>
+      <rect x="10" y="20" width="2" height="1" fill="#ffffff"/>
+    </svg>
+  );
+}
+
+function CGangClicker() {
+  const [clicks, setClicks] = useState(0);
+  const [totalClicks, setTotalClicks] = useState(0);
+  const [owned, setOwned] = useState({});
+  const [cps, setCps] = useState(0);
+  const [particles, setParticles] = useState([]);
+  const [clickMultiplier, setClickMultiplier] = useState(1);
+  const [shake, setShake] = useState(false);
+  const [activeChar, setActiveChar] = useState("chickey");
+  const [unlockedChars, setUnlockedChars] = useState({ chickey: true, lucky: false, drago: false, caggy: false, froggy: false, ducky: false, rodlica: false, glitch: false, ender: false, hacker: false, darken: false, shadowdrago: false, swagcaggy: false, swagchickey: false, swagdrago: false, ironcaggy: false, spiderchickey: false, monkeyddrago: false });
+  const [pendingUnlock, setPendingUnlock] = useState(null);
+  const [saveStatus, setSaveStatus] = useState(null); // "saved" | "loaded" | "error"
+
+  // Load save on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("cgang-save");
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s.clicks        !== undefined) setClicks(s.clicks);
+        if (s.totalClicks   !== undefined) setTotalClicks(s.totalClicks);
+        if (s.owned         !== undefined) setOwned(s.owned);
+        if (s.activeChar    !== undefined) setActiveChar(s.activeChar);
+        if (s.unlockedChars !== undefined) setUnlockedChars(s.unlockedChars);
+        if (s.activeChar    !== undefined) setClickMultiplier(CHARS[s.activeChar]?.multiplier || 1);
+        setSaveStatus("loaded");
+        setTimeout(() => setSaveStatus(null), 2000);
+      }
+    } catch (e) {}
+  }, []);
+
+  const saveGame = () => {
+    try {
+      localStorage.setItem("cgang-save", JSON.stringify({ clicks, totalClicks, owned, activeChar, unlockedChars }));
+      setSaveStatus("saved");
+      setTimeout(() => setSaveStatus(null), 2000);
+    } catch (e) {
+      setSaveStatus("error");
+      setTimeout(() => setSaveStatus(null), 2000);
+    }
+  };
+
+  // Autosave every 10 seconds using refs to capture latest state
+  const saveRef = React.useRef({});
+  saveRef.current = { clicks, totalClicks, owned, activeChar, unlockedChars };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      try {
+        const s = saveRef.current;
+        localStorage.setItem("cgang-save", JSON.stringify({
+          clicks: s.clicks,
+          totalClicks: s.totalClicks,
+          owned: s.owned,
+          activeChar: s.activeChar,
+          unlockedChars: s.unlockedChars,
+        }));
+      } catch (e) {}
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []); // runs once, always reads latest via ref
+
+  const resetGame = () => {
+    if (!window.confirm("Reset all progress? This cannot be undone!")) return;
+    localStorage.removeItem("cgang-save");
+    setClicks(0); setTotalClicks(0); setOwned({});
+    setActiveChar("chickey"); setClickMultiplier(1);
+    setUnlockedChars({ chickey: true, lucky: false, drago: false, caggy: false, froggy: false, ducky: false, rodlica: false, glitch: false, ender: false, hacker: false, darken: false, shadowdrago: false, swagcaggy: false, swagchickey: false, swagdrago: false, ironcaggy: false, spiderchickey: false, monkeyddrago: false });
+  };
+
+  useEffect(() => {
+    if      (totalClicks >= 100   && !unlockedChars.lucky  && pendingUnlock !== "lucky")  setPendingUnlock("lucky");
+    else if (totalClicks >= 1000  && !unlockedChars.drago  && pendingUnlock !== "drago")  setPendingUnlock("drago");
+    else if (totalClicks >= 5000  && !unlockedChars.caggy  && pendingUnlock !== "caggy")  setPendingUnlock("caggy");
+    else if (totalClicks >= 10000 && !unlockedChars.froggy && pendingUnlock !== "froggy") setPendingUnlock("froggy");
+    else if (totalClicks >= 20000 && !unlockedChars.ducky   && pendingUnlock !== "ducky")   setPendingUnlock("ducky");
+    else if (totalClicks >= 50000  && !unlockedChars.rodlica && pendingUnlock !== "rodlica") setPendingUnlock("rodlica");
+    else if (totalClicks >= 100000 && !unlockedChars.glitch  && pendingUnlock !== "glitch")  setPendingUnlock("glitch");
+    else if (totalClicks >= 500000 && !unlockedChars.ender   && pendingUnlock !== "ender")   setPendingUnlock("ender");
+    else if (totalClicks >= 750000  && !unlockedChars.hacker  && pendingUnlock !== "hacker")  setPendingUnlock("hacker");
+    else if (totalClicks >= 1000000 && !unlockedChars.darken      && pendingUnlock !== "darken")      setPendingUnlock("darken");
+    else if (totalClicks >= 3000000 && !unlockedChars.shadowdrago && pendingUnlock !== "shadowdrago") setPendingUnlock("shadowdrago");
+    else if (totalClicks >= 7500000  && !unlockedChars.swagcaggy   && pendingUnlock !== "swagcaggy")   setPendingUnlock("swagcaggy");
+    else if (totalClicks >= 15000000 && !unlockedChars.swagchickey && pendingUnlock !== "swagchickey") setPendingUnlock("swagchickey");
+    else if (totalClicks >= 50000000  && !unlockedChars.swagdrago  && pendingUnlock !== "swagdrago")  setPendingUnlock("swagdrago");
+    else if (totalClicks >= 500000000  && !unlockedChars.ironcaggy    && pendingUnlock !== "ironcaggy")    setPendingUnlock("ironcaggy");
+    else if (totalClicks >= 1500000000  && !unlockedChars.spiderchickey && pendingUnlock !== "spiderchickey") setPendingUnlock("spiderchickey");
+    else if (totalClicks >= 500000000000 && !unlockedChars.monkeyddrago && pendingUnlock !== "monkeyddrago") setPendingUnlock("monkeyddrago");
+  }, [totalClicks, unlockedChars, pendingUnlock]);
+
+  useEffect(() => {
+    const newCps = UPGRADES.reduce((sum, u) => sum + u.baseCps * (owned[u.id] || 0), 0);
+    setCps(newCps);
+  }, [owned]);
+
+  useEffect(() => {
+    if (cps === 0) return;
+    const interval = setInterval(() => {
+      setClicks(c => c + cps / 20);
+      setTotalClicks(c => c + cps / 20);
+    }, 50);
+    return () => clearInterval(interval);
+  }, [cps]);
+
+  const handleClick = useCallback((e) => {
+    const gained = clickMultiplier;
+    setClicks(c => c + gained);
+    setTotalClicks(c => c + gained);
+    setShake(true);
+    setTimeout(() => setShake(false), 100);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = Date.now() + Math.random();
+    setParticles(p => [...p, { id, x, y, value: gained }]);
+    setTimeout(() => setParticles(p => p.filter(pt => pt.id !== id)), 800);
+  }, [clickMultiplier]);
+
+  const buyUpgrade = (upgrade) => {
+    const count = owned[upgrade.id] || 0;
+    const cost = getUpgradeCost(upgrade, count);
+    if (clicks < cost) return;
+    setClicks(c => c - cost);
+    setOwned(o => ({ ...o, [upgrade.id]: (o[upgrade.id] || 0) + 1 }));
+  };
+
+  const acceptUnlock = (charKey) => {
+    setUnlockedChars(u => ({ ...u, [charKey]: true }));
+    setActiveChar(charKey);
+    setClickMultiplier(CHARS[charKey].multiplier);
+    setPendingUnlock(null);
+  };
+
+  const dismissUnlock = (charKey) => {
+    setUnlockedChars(u => ({ ...u, [charKey]: true }));
+    setPendingUnlock(null);
+  };
+
+  const switchChar = (charKey) => {
+    if (!unlockedChars[charKey]) return;
+    setActiveChar(charKey);
+    setClickMultiplier(CHARS[charKey].multiplier);
+  };
+
+  const milestone = [...MILESTONES].reverse().find(m => totalClicks >= m.clicks);
+  const rank = milestone ? milestone.label : "Noob";
+  const accent = CHARS[activeChar].accent;
+
+  const nextUnlock = !unlockedChars.lucky  ? { at: 100,   label: "Lucky",  color: "#00c853" }
+    : !unlockedChars.drago  ? { at: 1000,  label: "Drago",  color: "#1e90ff" }
+    : !unlockedChars.caggy  ? { at: 5000,  label: "Caggy",  color: "#ff6600" }
+    : !unlockedChars.froggy ? { at: 10000, label: "Froggy", color: "#76c442" }
+    : !unlockedChars.ducky   ? { at: 20000, label: "Ducky",   color: "#ffd700" }
+    : !unlockedChars.rodlica ? { at: 50000,  label: "Rodlica", color: "#cc88ff" }
+    : !unlockedChars.glitch  ? { at: 100000, label: "Glitch", color: "#ff00ff" }
+    : !unlockedChars.ender   ? { at: 500000, label: "Ender",  color: "#9b30ff" }
+    : !unlockedChars.hacker  ? { at: 750000,  label: "Hacker", color: "#00ff41" }
+    : !unlockedChars.darken      ? { at: 1000000, label: "Darken",       color: "#cc0000" }
+    : !unlockedChars.shadowdrago ? { at: 3000000, label: "Shadow Drago", color: "#00cfff" }
+    : !unlockedChars.swagcaggy   ? { at: 7500000,  label: "Swag Caggy",   color: "#cc44ff" }
+    : !unlockedChars.swagchickey ? { at: 15000000, label: "Swag Chickey", color: "#ffaa00" }
+    : !unlockedChars.swagdrago   ? { at: 50000000,  label: "Swag Drago",  color: "#00eeff" }
+    : !unlockedChars.ironcaggy    ? { at: 500000000,  label: "Iron Caggy",    color: "#d4af37" }
+    : !unlockedChars.spiderchickey ? { at: 1500000000,   label: "Spider Chickey",  color: "#cc0000" }
+    : !unlockedChars.monkeyddrago  ? { at: 500000000000, label: "Monkey D Drago",  color: "#c0c0c0" }
+    : null;
+
+  const SPRITES = { chickey: <ChickeySprite/>, lucky: <LuckySprite/>, drago: <DragoSprite/>, caggy: <CaggySprite/>, froggy: <FroggySprite/>, ducky: <DuckySprite/>, rodlica: <RodlicaSprite/>, glitch: <GlitchSprite/>, ender: <EnderSprite/>, hacker: <HackerSprite/>, darken: <DarkenSprite/>, shadowdrago: <ShadowDragoSprite/>, swagcaggy: <SwagCaggySprite/>, swagchickey: <SwagChickeySprite/>, swagdrago: <SwagDragoSprite/>, ironcaggy: <IronCaggySprite/>, spiderchickey: <SpiderChickeySprite/>, monkeyddrago: <MonkeyDDragoSprite/> };
+
+  const UnlockModal = ({ charKey }) => {
+    const char = CHARS[charKey];
+    return (
+      <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.88)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{
+          background: "linear-gradient(135deg, #050510, #0a0a18)",
+          border: `3px solid ${char.accent}`, borderRadius: 20, padding: "32px 28px", maxWidth: 320,
+          textAlign: "center", boxShadow: `0 0 60px ${char.accent}88, 0 0 120px ${char.accent}33`,
+          animation: "popIn 0.3s ease-out",
+        }}>
+          <div style={{ fontSize: 13, color: char.accent, letterSpacing: 4, marginBottom: 10 }}>🎉 NEW CHARACTER!</div>
+          <div style={{ fontSize: 24, fontWeight: 900, color: "#fff", marginBottom: 12, textShadow: `0 0 12px ${char.accent}` }}>{char.label}</div>
+          <div style={{ marginBottom: 14, display: "flex", justifyContent: "center" }}>{SPRITES[charKey]}</div>
+          <div style={{ fontSize: 13, color: "#aaa", marginBottom: 6 }}>
+            You reached <span style={{ color: "#ffe066", fontWeight: 700 }}>{formatNumber(char.unlockAt)} clicks!</span>
+          </div>
+          <div style={{ fontSize: 14, color: char.accent, fontWeight: 700, marginBottom: 20 }}>✨ {char.multiplier}x click multiplier!</div>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+            <button onClick={() => acceptUnlock(charKey)} style={{
+              background: `linear-gradient(135deg, ${char.accent}, ${char.accent}99)`,
+              border: "none", borderRadius: 10, padding: "12px 20px",
+              color: "#fff", fontWeight: 900, fontSize: 14, cursor: "pointer", letterSpacing: 1,
+              boxShadow: `0 0 16px ${char.accent}88`,
+            }}>SWITCH TO {char.label}</button>
+            <button onClick={() => dismissUnlock(charKey)} style={{
+              background: "#1a1a2a", border: "1px solid #444", borderRadius: 10,
+              padding: "12px 16px", color: "#888", fontSize: 13, cursor: "pointer",
+            }}>Maybe later</button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0a0a0f", fontFamily: "'Courier New', monospace", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", padding: "0", overflow: "hidden", position: "relative", transition: "all 0.4s" }}>
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 100, background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px)" }} />
+
+      {pendingUnlock && <UnlockModal charKey={pendingUnlock} />}
+
+      <div style={{ width: "100%", padding: "14px 24px 10px", background: "linear-gradient(135deg, #050510, #0a0a18)", borderBottom: `2px solid ${accent}`, textAlign: "center", boxShadow: `0 4px 30px ${accent}55`, transition: "all 0.4s" }}>
+        <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 6, color: accent, textShadow: `0 0 20px ${accent}`, transition: "all 0.4s" }}>C GANG</div>
+        <div style={{ fontSize: 11, color: "#888", letterSpacing: 4, marginTop: 2 }}>CLICKER • GAMING CHANNEL</div>
+        <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 10 }}>
+          <button onClick={saveGame} style={{
+            background: "linear-gradient(135deg, #1a2a1a, #0d1a0d)", border: `1px solid #00c853`,
+            borderRadius: 8, padding: "6px 16px", color: "#00c853", fontSize: 11,
+            fontWeight: 700, cursor: "pointer", letterSpacing: 1, fontFamily: "'Courier New', monospace",
+          }}>💾 SAVE</button>
+          <button onClick={resetGame} style={{
+            background: "linear-gradient(135deg, #2a1a1a, #1a0d0d)", border: `1px solid #ff3333`,
+            borderRadius: 8, padding: "6px 16px", color: "#ff3333", fontSize: 11,
+            fontWeight: 700, cursor: "pointer", letterSpacing: 1, fontFamily: "'Courier New', monospace",
+          }}>🗑 RESET</button>
+        </div>
+        {saveStatus && (
+          <div style={{ fontSize: 11, marginTop: 6, color: saveStatus === "saved" ? "#00c853" : saveStatus === "loaded" ? "#1e90ff" : "#ff3333", fontWeight: 700 }}>
+            {saveStatus === "saved" ? "✓ Progress saved!" : saveStatus === "loaded" ? "✓ Progress loaded!" : "✗ Save failed"}
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: "flex", width: "100%", maxWidth: 900, flex: 1, padding: "16px 12px", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
+        <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+
+          {/* Stats */}
+          <div style={{ width: "100%", background: "#100018", border: `1px solid ${accent}44`, borderRadius: 12, padding: "14px 18px", boxShadow: `0 0 20px ${accent}22`, transition: "all 0.4s" }}>
+            <div style={{ fontSize: 11, color: accent, letterSpacing: 3, marginBottom: 8 }}>STATS</div>
+            <div style={{ fontSize: 32, fontWeight: 900, color: "#fff", textShadow: `0 0 10px ${accent}88` }}>{formatNumber(clicks)}</div>
+            <div style={{ fontSize: 11, color: "#888", marginTop: 2 }}>clicks</div>
+            <div style={{ marginTop: 10, display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <span style={{ color: "#aaa" }}>Per sec: <span style={{ color: accent }}>{cps.toFixed(1)}</span></span>
+              <span style={{ color: "#aaa" }}>Total: <span style={{ color: accent }}>{formatNumber(totalClicks)}</span></span>
+            </div>
+            <div style={{ marginTop: 6, fontSize: 11, color: "#888" }}>Rank: <span style={{ color: "#ffcc00", fontWeight: 700 }}>{rank}</span></div>
+            {clickMultiplier > 1 && <div style={{ marginTop: 4, fontSize: 11, color: accent, fontWeight: 700 }}>✨ {clickMultiplier}x Multiplier active!</div>}
+          </div>
+
+          {/* Character switcher */}
+          <div style={{ display: "flex", gap: 4, width: "100%", flexWrap: "wrap" }}>
+            {Object.entries(CHARS).map(([key, char]) => {
+              const isActive = activeChar === key;
+              const isUnlocked = unlockedChars[key];
+              return (
+                <button key={key} onClick={() => switchChar(key)} style={{
+                  flex: "1 1 auto", minWidth: 0, padding: "6px 3px", borderRadius: 8, fontSize: 9,
+                  background: isActive ? "#0a0a20" : "#080810",
+                  border: `2px solid ${isActive ? char.accent : isUnlocked ? char.accent + "55" : "#222"}`,
+                  color: isActive ? "#fff" : isUnlocked ? "#aaa" : "#333",
+                  cursor: isUnlocked ? "pointer" : "not-allowed",
+                  fontWeight: 700, letterSpacing: 0.5, transition: "all 0.2s",
+                  boxShadow: isActive ? `0 0 10px ${char.accent}55` : "none",
+                }}>
+                  {char.emoji} {key.toUpperCase()}
+                  {!isUnlocked && <div style={{ fontSize: 7, color: "#444", marginTop: 1 }}>{formatNumber(char.unlockAt)}</div>}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Click area */}
+          <div style={{ position: "relative", width: 180, height: 220 }}>
+            {particles.map(p => (
+              <div key={p.id} style={{ position: "absolute", left: p.x, top: p.y, color: accent, fontWeight: 900, fontSize: 18, pointerEvents: "none", animation: "floatUp 0.8s ease-out forwards", textShadow: `0 0 8px ${accent}`, zIndex: 10 }}>+{clickMultiplier}</div>
+            ))}
+            <button onClick={handleClick} style={{
+              width: 180, height: 220, borderRadius: 16,
+              background: "radial-gradient(circle at 40% 30%, #0d0d1a, #050508)",
+              border: `3px solid ${shake ? accent : accent + "99"}`, cursor: "pointer",
+              boxShadow: shake ? `0 0 50px ${accent}cc, 0 0 100px ${accent}66` : `0 0 25px ${accent}44`,
+              transform: shake ? "scale(0.94)" : "scale(1)",
+              transition: "transform 0.08s, box-shadow 0.08s, border-color 0.08s",
+              outline: "none", padding: 0, display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              {SPRITES[activeChar]}
+            </button>
+          </div>
+
+          <div style={{ fontSize: 12, color: accent, letterSpacing: 2, textAlign: "center", fontWeight: 700, textShadow: `0 0 8px ${accent}`, transition: "all 0.4s" }}>
+            CLICK {CHARS[activeChar].label}! ({clickMultiplier}x)
+          </div>
+
+          {nextUnlock && (
+            <div style={{ width: "100%", fontSize: 10, color: "#555" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                <span style={{ color: "#666" }}>Unlock {nextUnlock.label}</span>
+                <span style={{ color: "#777" }}>{Math.min(Math.floor(totalClicks), nextUnlock.at)}/{formatNumber(nextUnlock.at)}</span>
+              </div>
+              <div style={{ background: "#1a1a2a", borderRadius: 4, height: 6, overflow: "hidden" }}>
+                <div style={{ height: "100%", borderRadius: 4, width: `${Math.min((totalClicks / nextUnlock.at) * 100, 100)}%`, background: `linear-gradient(90deg, ${nextUnlock.color}, ${nextUnlock.color}99)`, transition: "width 0.3s" }} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Upgrades */}
+        <div style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontSize: 11, color: accent, letterSpacing: 3, marginBottom: 4, transition: "color 0.4s" }}>UPGRADES</div>
+          <div style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, maxHeight: "70vh", paddingRight: 4 }}>
+          {UPGRADES.map(upgrade => {
+            const count = owned[upgrade.id] || 0;
+            const cost = getUpgradeCost(upgrade, count);
+            const canAfford = clicks >= cost;
+            return (
+              <button key={upgrade.id} onClick={() => buyUpgrade(upgrade)} style={{
+                display: "flex", alignItems: "center", gap: 12,
+                background: canAfford ? "#0d0d1a" : "#080810",
+                border: `1px solid ${canAfford ? accent : "#222"}`,
+                borderRadius: 10, padding: "10px 14px",
+                cursor: canAfford ? "pointer" : "not-allowed",
+                color: canAfford ? "#fff" : "#444",
+                textAlign: "left", transition: "all 0.2s",
+                boxShadow: canAfford ? `0 0 10px ${accent}33` : "none",
+                opacity: canAfford ? 1 : 0.55,
+              }}>
+                <span style={{ fontSize: 26 }}>{upgrade.emoji}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>{upgrade.name}</div>
+                  <div style={{ fontSize: 10, color: "#666" }}>{upgrade.description}</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: 13, color: canAfford ? accent : "#333", fontWeight: 700 }}>{formatNumber(cost)}</div>
+                  {count > 0 && <div style={{ fontSize: 10, color: accent + "88" }}>owned: {count}</div>}
+                </div>
+              </button>
+            );
+          })}
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes floatUp {
+          0% { opacity: 1; transform: translateY(0) scale(1); }
+          100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
+        }
+        @keyframes popIn {
+          0% { transform: scale(0.7); opacity: 0; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+      `}</style>
+    </div>
+  );
+}
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<CGangClicker />);
+  </script>
+
+  <script>
+    // PWA install logic
+    let deferredPrompt = null;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isInStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (!isInStandaloneMode) {
+      if (isIOS) {
+        // Show iOS instructions after 2s
+        setTimeout(() => {
+          const b = document.getElementById('ios-banner');
+          if (b) b.classList.add('show');
+        }, 2000);
+        document.getElementById('ios-close').addEventListener('click', () => {
+          document.getElementById('ios-banner').classList.remove('show');
+        });
+      } else {
+        // Android/Chrome install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          setTimeout(() => {
+            document.getElementById('install-banner').classList.add('show');
+          }, 2000);
+        });
+
+        document.getElementById('install-btn').addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const result = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            document.getElementById('install-banner').classList.remove('show');
+          }
+        });
+
+        document.getElementById('dismiss-btn').addEventListener('click', () => {
+          document.getElementById('install-banner').classList.remove('show');
+        });
+      }
+    }
+
+    // Register service worker for offline play
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE = 'cgang-v1';
+        const URLS = [
+          'https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js'
+        ];
+        self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))));
+        self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  </script>
+</body>
+</html>
